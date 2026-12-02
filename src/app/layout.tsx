@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -10,13 +10,42 @@ const inter = Inter({
   display: "swap",
 });
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
+const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
   /\/+$/,
   ""
 );
 
+function parseSafeSiteUrl(value: string): URL {
+  try {
+    return new URL(value);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
+const siteUrlObj = parseSafeSiteUrl(rawSiteUrl);
+const siteUrl = siteUrlObj.origin;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#0F2C3F",
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: siteUrlObj,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Rehman Agro",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   title: {
     default: "Rehman Agro Traders — Fertilizers, Pesticides & Seeds | Muzaffargarh",
     template: "%s — Rehman Agro Traders",

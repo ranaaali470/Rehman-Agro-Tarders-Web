@@ -286,8 +286,15 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
     });
 
     const hasLineDiscounts = totals.lines.some((l) => l.line_discount > 0);
-    const blankRowCount = Math.max(0, minRows - items.length);
+    const extraSummaryRows =
+      (totals.discount_total > 0 ? 1 : 0) +
+      (totals.other_tax_amount > 0 ? 1 : 0) +
+      (totals.other_charges !== 0 ? 1 : 0);
+    // Adapt blank filler rows so adding discounts/other tax/charges never pushes the slip onto page 2
+    const targetMinRows = Math.max(6, minRows - extraSummaryRows);
+    const blankRowCount = Math.max(0, targetMinRows - items.length);
     const totalColCount = hasLineDiscounts ? 9 : 8;
+    const summaryRowCount = 3 + extraSummaryRows;
 
     const isClient = React.useSyncExternalStore(noopSubscribe, getIsClient, getIsServer);
     const siteOrigin = React.useSyncExternalStore(
@@ -317,14 +324,14 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           fontFamily: '"Times New Roman", Times, Georgia, serif',
           backgroundColor: "#ffffff",
           color: "#0f172a",
-          padding: "20px 26px 22px 26px",
+          padding: "14px 22px 14px 22px",
           width: "100%",
           boxSizing: "border-box",
-          lineHeight: 1.4,
+          lineHeight: 1.35,
         }}
       >
         {/* Prominent Full-Width Letterhead Banner */}
-        <div style={{ marginBottom: "18px", textAlign: "center" }}>
+        <div style={{ marginBottom: "10px", textAlign: "center" }}>
           {isDefaultVectorHeader(settings.header_image_url) ? (
             <VectorLetterhead
               businessName={settings.business_name}
@@ -343,7 +350,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                 width: "auto",
                 height: "auto",
                 maxWidth: "100%",
-                maxHeight: "145px",
+                maxHeight: "130px",
                 display: "block",
                 margin: "0 auto",
               }}
@@ -356,8 +363,8 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            fontSize: "14px",
-            marginBottom: "14px",
+            fontSize: "13.5px",
+            marginBottom: "8px",
             color: "#000000",
           }}
         >
@@ -370,7 +377,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       <td
                         style={{
                           fontWeight: 700,
-                          padding: "0 8px 6px 0",
+                          padding: "0 8px 4px 0",
                           whiteSpace: "nowrap",
                         }}
                       >
@@ -378,9 +385,9 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       </td>
                       <td
                         style={{
-                          minWidth: "155px",
+                          minWidth: "150px",
                           fontWeight: 700,
-                          padding: "0 6px 5px 4px",
+                          padding: "0 6px 4px 4px",
                           borderBottom: "1px solid #475569",
                           fontVariantNumeric: "tabular-nums",
                         }}
@@ -392,7 +399,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       <td
                         style={{
                           fontWeight: 700,
-                          padding: "7px 8px 4px 0",
+                          padding: "4px 8px 3px 0",
                           whiteSpace: "nowrap",
                         }}
                       >
@@ -400,9 +407,9 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       </td>
                       <td
                         style={{
-                          minWidth: "155px",
+                          minWidth: "150px",
                           fontWeight: 700,
-                          padding: "7px 6px 4px 4px",
+                          padding: "4px 6px 3px 4px",
                           borderBottom: "1px solid #475569",
                           fontVariantNumeric: "tabular-nums",
                         }}
@@ -421,7 +428,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       <td
                         style={{
                           fontWeight: 700,
-                          padding: "0 8px 6px 0",
+                          padding: "0 8px 4px 0",
                           whiteSpace: "nowrap",
                         }}
                       >
@@ -429,9 +436,9 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       </td>
                       <td
                         style={{
-                          minWidth: "120px",
+                          minWidth: "115px",
                           fontWeight: 700,
-                          padding: "0 4px 5px 4px",
+                          padding: "0 4px 4px 4px",
                           borderBottom: "1px solid #475569",
                           textAlign: "center",
                           fontVariantNumeric: "tabular-nums",
@@ -446,7 +453,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                         <td
                           style={{
                             fontWeight: 700,
-                            padding: "7px 8px 4px 0",
+                            padding: "4px 8px 3px 0",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -454,9 +461,9 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                         </td>
                         <td
                           style={{
-                            minWidth: "120px",
+                            minWidth: "115px",
                             fontWeight: 700,
-                            padding: "7px 4px 4px 4px",
+                            padding: "4px 4px 3px 4px",
                             borderBottom: "1px solid #475569",
                             textAlign: "center",
                             fontVariantNumeric: "tabular-nums",
@@ -476,16 +483,16 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
 
         {/* Centered Document Title with Clean Separate Underline */}
         {title && title.trim() && (
-          <div style={{ textAlign: "center", margin: "2px 0 12px" }}>
+          <div style={{ textAlign: "center", margin: "0 0 8px" }}>
             <div style={{ display: "inline-block", textAlign: "center" }}>
               <div
                 style={{
-                  fontSize: "14.5px",
+                  fontSize: "14px",
                   fontWeight: 700,
                   textTransform: "uppercase",
-                  letterSpacing: "0.5px",
+                  letterSpacing: "0.45px",
                   color: "#000000",
-                  lineHeight: 1.3,
+                  lineHeight: 1.25,
                   padding: "0 6px",
                 }}
               >
@@ -507,17 +514,17 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
         <div
           style={{
             border: `1px solid ${TABLE_BORDER}`,
-            padding: "11px 15px 12px 15px",
-            marginBottom: "14px",
+            padding: "8px 13px 9px 13px",
+            marginBottom: "10px",
             color: "#000000",
-            lineHeight: 1.45,
+            lineHeight: 1.4,
           }}
         >
           <div
             style={{
               fontWeight: 700,
-              fontSize: "12.5px",
-              marginBottom: "4px",
+              fontSize: "12px",
+              marginBottom: "2px",
               color: "#1e293b",
             }}
           >
@@ -526,7 +533,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           <div
             style={{
               fontWeight: 700,
-              fontSize: "14px",
+              fontSize: "13.5px",
               textTransform: "uppercase",
               letterSpacing: "0.2px",
               color: "#000000",
@@ -537,10 +544,10 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           {customerAddress && (
             <div
               style={{
-                fontSize: "12px",
+                fontSize: "11.5px",
                 textTransform: "uppercase",
                 color: "#1e293b",
-                marginTop: "2px",
+                marginTop: "1px",
               }}
             >
               {customerAddress}
@@ -551,8 +558,8 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
               style={{
                 width: "100%",
                 borderCollapse: "collapse",
-                marginTop: "5px",
-                fontSize: "12px",
+                marginTop: "4px",
+                fontSize: "11.5px",
               }}
             >
               <tbody>
@@ -594,26 +601,26 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            fontSize: "12px",
-            marginBottom: "16px",
+            fontSize: "11.5px",
+            marginBottom: "10px",
             color: "#000000",
           }}
         >
           <thead>
             <tr style={{ backgroundColor: "#f1f5f9" }}>
-              <th style={thStyle("center", "38px")}>No.</th>
+              <th style={thStyle("center", "36px")}>No.</th>
               <th style={thStyle("center")}>Product</th>
-              <th style={thStyle("center", "50px")}>UOM</th>
-              <th style={thStyle("center", "46px")}>Qty</th>
-              <th style={thStyle("center", "72px")}>Price</th>
-              {hasLineDiscounts && <th style={thStyle("center", "58px")}>Disc</th>}
-              <th style={thStyle("center", "64px")}>
+              <th style={thStyle("center", "48px")}>UOM</th>
+              <th style={thStyle("center", "44px")}>Qty</th>
+              <th style={thStyle("center", "68px")}>Price</th>
+              {hasLineDiscounts && <th style={thStyle("center", "54px")}>Disc</th>}
+              <th style={thStyle("center", "60px")}>
                 GST
                 <br />
                 TAX %
               </th>
-              <th style={thStyle("center", "84px")}>GST TAX Amt</th>
-              <th style={thStyle("center", "94px")}>Total</th>
+              <th style={thStyle("center", "82px")}>GST TAX Amt</th>
+              <th style={thStyle("center", "92px")}>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -637,7 +644,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       ...tdStyle("left", true),
                       textTransform: "uppercase",
                       wordBreak: "break-word",
-                      lineHeight: 1.35,
+                      lineHeight: 1.3,
                     }}
                   >
                     {item.name || "\u00A0"}
@@ -665,7 +672,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
               );
             })}
 
-            {/* Numbered Blank Padding Rows (1..10) Matching Reference Slip */}
+            {/* Numbered Blank Padding Rows */}
             {Array.from({ length: blankRowCount }).map((_, idx) => (
               <tr key={`blank-${idx}`}>
                 <td style={tdStyle("center", false)}>{items.length + idx + 1}</td>
@@ -680,16 +687,36 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
               </tr>
             ))}
 
-            {/* Attached Right-Aligned Totals Rows Directly Under the Table */}
+            {/* Attached Totals Block (Note tucked cleanly in the open left space so the whole slip fits on 1 page) */}
             <tr>
-              <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
+              <td
+                colSpan={totalColCount - 2}
+                rowSpan={summaryRowCount}
+                style={{
+                  border: "none",
+                  padding: "8px 16px 2px 0",
+                  verticalAlign: "top",
+                  textAlign: "left",
+                  fontSize: "11px",
+                  lineHeight: 1.45,
+                  color: "#334155",
+                }}
+              >
+                {note && note.trim() ? (
+                  <div>
+                    <div style={{ fontWeight: 700, color: "#000000", marginBottom: "2px" }}>
+                      Note:
+                    </div>
+                    <div style={{ whiteSpace: "pre-line" }}>{note}</div>
+                  </div>
+                ) : null}
+              </td>
               <td style={summaryLabelStyle}>Sub Total</td>
               <td style={summaryValueStyle}>{formatNumber(totals.sub_total, 2)}</td>
             </tr>
 
             {totals.discount_total > 0 && (
               <tr>
-                <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
                 <td style={summaryLabelStyle}>
                   Discount
                   {totals.overall_discount_amount > 0 &&
@@ -704,14 +731,12 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
             )}
 
             <tr>
-              <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
               <td style={summaryLabelStyle}>Total GST Tax</td>
               <td style={summaryValueStyle}>{formatNumber(totals.gst_total, 2)}</td>
             </tr>
 
             {totals.other_tax_amount > 0 && (
               <tr>
-                <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
                 <td style={summaryLabelStyle}>Other Tax ({otherTaxPercent}%)</td>
                 <td style={summaryValueStyle}>
                   {formatNumber(totals.other_tax_amount, 2)}
@@ -721,7 +746,6 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
 
             {totals.other_charges !== 0 && (
               <tr>
-                <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
                 <td style={summaryLabelStyle}>Other Charges</td>
                 <td style={summaryValueStyle}>
                   {formatNumber(totals.other_charges, 2)}
@@ -730,7 +754,6 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
             )}
 
             <tr>
-              <td colSpan={totalColCount - 2} style={{ border: "none", padding: 0 }} />
               <td style={grandLabelStyle}>
                 GRAND
                 <br />
@@ -741,7 +764,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           </tbody>
         </table>
 
-        {/* Footer Block: Note & Seller Signature (Left) + Scannable Verification QR Code (Right) */}
+        {/* Compact Single-Row Footer: Seller Signatures (Left) + Scannable QR Verification Box (Right) */}
         <table
           style={{
             width: "100%",
@@ -751,34 +774,27 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
         >
           <tbody>
             <tr>
-              {/* Left: Note & Seller Signatures */}
+              {/* Left: Seller Signatures */}
               <td
                 style={{
                   verticalAlign: "bottom",
-                  paddingRight: "18px",
-                  fontSize: "11.5px",
-                  lineHeight: 1.45,
+                  paddingRight: "16px",
+                  fontSize: "11px",
+                  lineHeight: 1.35,
                   color: "#0f172a",
                 }}
               >
-                {note && note.trim() && (
-                  <div style={{ marginBottom: "14px" }}>
-                    <div style={{ fontWeight: 700, marginBottom: "2px" }}>Note:</div>
-                    <div style={{ whiteSpace: "pre-line", color: "#334155" }}>{note}</div>
-                  </div>
-                )}
-
-                <div style={{ width: "210px", paddingTop: "2px" }}>
-                  <div style={{ fontWeight: 700, marginBottom: "4px", color: "#000000" }}>
+                <div style={{ width: "210px" }}>
+                  <div style={{ fontWeight: 700, marginBottom: "2px", color: "#000000" }}>
                     Seller Signatures :
                   </div>
                   <div
                     style={{
-                      height: "44px",
+                      height: "38px",
                       display: "flex",
                       alignItems: "flex-end",
                       justifyContent: "center",
-                      paddingBottom: "3px",
+                      paddingBottom: "2px",
                     }}
                   >
                     {signature?.image_url ? (
@@ -788,8 +804,8 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                         alt={`${signature.label} signature`}
                         crossOrigin="anonymous"
                         style={{
-                          maxHeight: "40px",
-                          maxWidth: "175px",
+                          maxHeight: "36px",
+                          maxWidth: "165px",
                           width: "auto",
                           height: "auto",
                         }}
@@ -801,7 +817,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       borderTop: "1px solid #334155",
                       paddingTop: "4px",
                       textAlign: "center",
-                      fontSize: "11px",
+                      fontSize: "10.5px",
                       color: "#1e293b",
                     }}
                   >
@@ -811,105 +827,103 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                 </div>
               </td>
 
-              {/* Right: Official Verification QR Code Box */}
+              {/* Right: Flat Flex QR Verification Card (100% html2canvas-safe — no nested table inside inline-block/a) */}
               <td
                 style={{
-                  width: "265px",
+                  width: "256px",
                   verticalAlign: "bottom",
                   textAlign: "right",
                 }}
               >
-                <a
-                  href={verifyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Open verification page: ${verifyUrl}`}
+                <div
                   style={{
-                    display: "inline-block",
+                    marginLeft: "auto",
+                    width: "248px",
                     border: `1px solid ${TABLE_BORDER}`,
                     borderRadius: "6px",
                     backgroundColor: "#ffffff",
-                    padding: "7px 9px",
-                    textDecoration: "none",
-                    color: "inherit",
+                    padding: "6px 8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    boxSizing: "border-box",
                   }}
                 >
-                  <table style={{ borderCollapse: "collapse" }}>
-                    <tbody>
-                      <tr>
-                        <td
-                          style={{
-                            verticalAlign: "middle",
-                            textAlign: "right",
-                            paddingRight: "10px",
-                            fontFamily: "Arial, Helvetica, sans-serif",
-                            lineHeight: 1.35,
-                          }}
-                        >
-                          <div
-                            style={{
-                              fontSize: "9.5px",
-                              fontWeight: 700,
-                              color: BRAND_BLUE,
-                              letterSpacing: "0.4px",
-                              textTransform: "uppercase",
-                            }}
-                          >
-                            Scan to Verify {slipLabel}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "8.5px",
-                              color: "#475569",
-                              marginTop: "2px",
-                            }}
-                          >
-                            Official online slip
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "9px",
-                              fontWeight: 700,
-                              color: "#0f172a",
-                              marginTop: "3px",
-                              fontVariantNumeric: "tabular-nums",
-                            }}
-                          >
-                            {refNumber || "Pending Ref"}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: "7.5px",
-                              color: "#64748b",
-                              marginTop: "2px",
-                              maxWidth: "145px",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {verifyHost}
-                          </div>
-                        </td>
-                        <td style={{ verticalAlign: "middle", padding: 0 }}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={qrDataUri}
-                            alt={`QR code to verify ${refNumber || slipLabel}`}
-                            width={84}
-                            height={84}
-                            style={{
-                              width: "84px",
-                              height: "84px",
-                              display: "block",
-                              backgroundColor: "#ffffff",
-                            }}
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </a>
+                  <div
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      textAlign: "right",
+                      fontFamily: "Arial, Helvetica, sans-serif",
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "9px",
+                        fontWeight: 700,
+                        color: BRAND_BLUE,
+                        letterSpacing: "0.35px",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      Scan to Verify {slipLabel}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "8.5px",
+                        color: "#475569",
+                        marginTop: "2px",
+                      }}
+                    >
+                      Official online slip
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "9px",
+                        fontWeight: 700,
+                        color: "#0f172a",
+                        marginTop: "2px",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      {refNumber || "Pending Ref"}
+                    </div>
+                    <div style={{ marginTop: "2px" }}>
+                      <a
+                        href={verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: "7.5px",
+                          color: BRAND_BLUE,
+                          textDecoration: "none",
+                          display: "block",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {verifyHost}
+                      </a>
+                    </div>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUri}
+                    alt={`QR code to verify ${refNumber || slipLabel}`}
+                    width={76}
+                    height={76}
+                    style={{
+                      width: "76px",
+                      height: "76px",
+                      flexShrink: 0,
+                      display: "block",
+                      backgroundColor: "#ffffff",
+                    }}
+                  />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -925,14 +939,14 @@ function thStyle(
 ): React.CSSProperties {
   return {
     border: `1px solid ${TABLE_BORDER}`,
-    padding: "8px 6px 10px 6px",
+    padding: "6px 5px 8px 5px",
     textAlign,
     verticalAlign: "middle",
     fontWeight: 700,
-    fontSize: "12px",
+    fontSize: "11.5px",
     color: "#0f172a",
     width,
-    lineHeight: 1.25,
+    lineHeight: 1.2,
   };
 }
 
@@ -942,35 +956,35 @@ function tdStyle(
 ): React.CSSProperties {
   return {
     border: `1px solid ${TABLE_BORDER}`,
-    padding: "6px 7px 8px 7px",
+    padding: "4px 6px 6px 6px",
     textAlign,
     verticalAlign: "middle",
     fontWeight: bold ? 700 : 400,
-    fontSize: "11.5px",
+    fontSize: "11px",
     fontVariantNumeric: "tabular-nums",
-    lineHeight: 1.3,
+    lineHeight: 1.25,
     color: "#000000",
   };
 }
 
 const summaryLabelStyle: React.CSSProperties = {
   border: `1px solid ${TABLE_BORDER}`,
-  padding: "6px 8px 8px 8px",
+  padding: "4px 7px 6px 7px",
   textAlign: "center",
   verticalAlign: "middle",
   fontWeight: 700,
-  fontSize: "12px",
+  fontSize: "11.5px",
   color: "#000000",
   whiteSpace: "nowrap",
 };
 
 const summaryValueStyle: React.CSSProperties = {
   border: `1px solid ${TABLE_BORDER}`,
-  padding: "6px 9px 8px 8px",
+  padding: "4px 8px 6px 7px",
   textAlign: "right",
   verticalAlign: "middle",
   fontWeight: 700,
-  fontSize: "12px",
+  fontSize: "11.5px",
   fontVariantNumeric: "tabular-nums",
   whiteSpace: "nowrap",
   color: "#000000",
@@ -981,12 +995,12 @@ const grandLabelStyle: React.CSSProperties = {
   borderRight: `1px solid ${TABLE_BORDER}`,
   borderTop: "2px solid #000000",
   borderBottom: "2px solid #000000",
-  padding: "8px 8px 10px 8px",
+  padding: "6px 7px 8px 7px",
   textAlign: "center",
   verticalAlign: "middle",
   fontWeight: 700,
-  fontSize: "13px",
-  lineHeight: 1.25,
+  fontSize: "12.5px",
+  lineHeight: 1.2,
   color: "#000000",
 };
 
@@ -995,11 +1009,11 @@ const grandValueStyle: React.CSSProperties = {
   borderRight: `1px solid ${TABLE_BORDER}`,
   borderTop: "2px solid #000000",
   borderBottom: "2px solid #000000",
-  padding: "8px 9px 10px 8px",
+  padding: "6px 8px 8px 7px",
   textAlign: "right",
   verticalAlign: "middle",
   fontWeight: 700,
-  fontSize: "13.5px",
+  fontSize: "13px",
   fontVariantNumeric: "tabular-nums",
   whiteSpace: "nowrap",
   color: "#000000",

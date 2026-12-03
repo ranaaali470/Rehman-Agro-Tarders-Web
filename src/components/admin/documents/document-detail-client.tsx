@@ -342,6 +342,8 @@ export function DocumentDetailClient({
           <div className="min-w-[640px] xl:min-w-0">
             <A4DocumentPreview
               ref={previewRef}
+              documentId={initialDoc.id}
+              documentType={initialDoc.type}
               title={initialDoc.title}
               refNumber={initialDoc.ref_number}
               date={initialDoc.date}

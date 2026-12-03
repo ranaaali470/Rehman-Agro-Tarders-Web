@@ -22,6 +22,10 @@
 /.wrangler/
 .dev.vars
 
+# local video / skill output
+/brag-output/
+/.agents/
+
 # production
 /build
 

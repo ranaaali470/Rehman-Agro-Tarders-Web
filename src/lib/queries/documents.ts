@@ -154,3 +154,66 @@ export async function getQuoteRequestById(id: string): Promise<QuoteRequest | nu
     .maybeSingle();
   return (data as QuoteRequest) || null;
 }
+
+export interface PublicVerifiedDocument {
+  document: DocumentRecord;
+  items: DocumentItemRecord[];
+  settings: BusinessSettings;
+  signature: Pick<Signature, "label" | "image_url"> | null;
+}
+
+/**
+ * Fetches a single quotation or invoice for public QR slip verification (/verify/[id]).
+ * Calls the SECURITY DEFINER RPC `get_public_document_verification` so strict RLS stays
+ * enforced across all admin tables while allowing verification of one exact UUID or Ref#.
+ */
+export async function getPublicVerifiedDocument(
+  lookupKey: string
+): Promise<PublicVerifiedDocument | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const trimmed = decodeURIComponent(lookupKey || "").trim();
+  if (!trimmed) return null;
+
+  const { data, error } = await supabase.rpc("get_public_document_verification", {
+    p_lookup: trimmed,
+  });
+
+  if (!error && data && typeof data === "object") {
+    const payload = data as {
+      document?: DocumentRecord;
+      items?: DocumentItemRecord[];
+      settings?: Partial<BusinessSettings> | null;
+      signature?: Pick<Signature, "label" | "image_url"> | null;
+    };
+    if (payload.document) {
+      return {
+        document: payload.document,
+        items: Array.isArray(payload.items) ? payload.items : [],
+        settings: {
+          ...DEFAULT_SETTINGS,
+          ...(payload.settings ?? {}),
+        },
+        signature: payload.signature ?? null,
+      };
+    }
+  }
+
+  // Fallback for already signed-in admins before migration 0004 is applied
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed);
+  if (isUuid) {
+    const full = await getDocumentFullDetail(trimmed);
+    if (full) {
+      return {
+        document: full.document,
+        items: full.items,
+        settings: full.settings,
+        signature: full.signature,
+      };
+    }
+  }
+
+  return null;
+}

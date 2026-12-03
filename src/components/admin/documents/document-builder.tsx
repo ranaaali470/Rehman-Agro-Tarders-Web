@@ -1544,6 +1544,8 @@ export function DocumentBuilder({
         style={{ width: "100%" }}
       >
         <A4DocumentPreview
+          documentId={savedDocId}
+          documentType={documentType}
           title={autoTitle}
           refNumber={refNumber}
           date={date}
@@ -1577,6 +1579,8 @@ export function DocumentBuilder({
       >
         <A4DocumentPreview
           ref={printPreviewRef}
+          documentId={savedDocId}
+          documentType={documentType}
           title={autoTitle}
           refNumber={refNumber}
           date={date}
@@ -1653,6 +1657,8 @@ export function DocumentBuilder({
           <div className="p-4 sm:p-6 bg-background max-h-[75vh] overflow-auto">
             <div className="max-w-[794px] mx-auto shadow-md">
               <A4DocumentPreview
+                documentId={savedDocId}
+                documentType={documentType}
                 title={autoTitle}
                 refNumber={refNumber}
                 date={date}

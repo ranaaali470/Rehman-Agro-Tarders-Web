@@ -688,6 +688,8 @@ export function DocumentsListClient({
         >
           <A4DocumentPreview
             ref={exportPreviewRef}
+            documentId={exportJob.document.id}
+            documentType={exportJob.document.type}
             title={exportJob.document.title}
             refNumber={exportJob.document.ref_number}
             date={exportJob.document.date}

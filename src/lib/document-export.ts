@@ -115,7 +115,7 @@ export async function generateDocumentPdfBlob(
 
     const blob: Blob = await html2pdf()
       .set({
-        margin: [6, 6, 6, 6] as [number, number, number, number],
+        margin: [5, 5, 5, 5] as [number, number, number, number],
         filename,
         image: { type: "png" as const, quality: 1 },
         html2canvas: {

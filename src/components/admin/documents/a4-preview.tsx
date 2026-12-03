@@ -306,7 +306,6 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
     const qrDataUri = isClient
       ? buildQrPngDataUri(verifyUrl)
       : buildQrSvgDataUri(verifyUrl);
-    const verifyHost = siteOrigin.replace(/^https?:\/\//i, "");
     const slipLabel =
       documentType === "invoice"
         ? "INVOICE"
@@ -481,9 +480,9 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
           </tbody>
         </table>
 
-        {/* Centered Document Title with Clean Separate Underline */}
+        {/* Centered Document Title with Generous Underline Clearance (Zero Overlap in html2canvas) */}
         {title && title.trim() && (
-          <div style={{ textAlign: "center", margin: "0 0 8px" }}>
+          <div style={{ textAlign: "center", margin: "2px 0 10px" }}>
             <div style={{ display: "inline-block", textAlign: "center" }}>
               <div
                 style={{
@@ -492,7 +491,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                   textTransform: "uppercase",
                   letterSpacing: "0.45px",
                   color: "#000000",
-                  lineHeight: 1.25,
+                  lineHeight: 1.4,
                   padding: "0 6px",
                 }}
               >
@@ -502,7 +501,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                 style={{
                   height: "1.5px",
                   backgroundColor: "#0f172a",
-                  marginTop: "4px",
+                  marginTop: "8px",
                   width: "100%",
                 }}
               />
@@ -861,7 +860,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                   >
                     <div
                       style={{
-                        fontSize: "9px",
+                        fontSize: "9.5px",
                         fontWeight: 700,
                         color: BRAND_BLUE,
                         letterSpacing: "0.35px",
@@ -870,43 +869,30 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                     >
                       Scan to Verify {slipLabel}
                     </div>
-                    <div
-                      style={{
-                        fontSize: "8.5px",
-                        color: "#475569",
-                        marginTop: "2px",
-                      }}
-                    >
-                      Official online slip
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "9px",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                        marginTop: "2px",
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {refNumber || "Pending Ref"}
-                    </div>
-                    <div style={{ marginTop: "2px" }}>
+                    <div style={{ marginTop: "3px" }}>
                       <a
                         href={verifyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
-                          fontSize: "7.5px",
-                          color: BRAND_BLUE,
+                          fontSize: "8.5px",
+                          color: "#475569",
                           textDecoration: "none",
-                          display: "block",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
                         }}
                       >
-                        {verifyHost}
+                        Official online slip
                       </a>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "9.5px",
+                        fontWeight: 700,
+                        color: "#0f172a",
+                        marginTop: "3px",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      {refNumber || "Pending Ref"}
                     </div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -939,14 +925,14 @@ function thStyle(
 ): React.CSSProperties {
   return {
     border: `1px solid ${TABLE_BORDER}`,
-    padding: "6px 5px 8px 5px",
+    padding: "4px 5px 10px 5px",
     textAlign,
     verticalAlign: "middle",
     fontWeight: 700,
     fontSize: "11.5px",
     color: "#0f172a",
     width,
-    lineHeight: 1.2,
+    lineHeight: 1.25,
   };
 }
 
@@ -956,7 +942,7 @@ function tdStyle(
 ): React.CSSProperties {
   return {
     border: `1px solid ${TABLE_BORDER}`,
-    padding: "4px 6px 6px 6px",
+    padding: "2px 6px 8px 6px",
     textAlign,
     verticalAlign: "middle",
     fontWeight: bold ? 700 : 400,
@@ -969,7 +955,7 @@ function tdStyle(
 
 const summaryLabelStyle: React.CSSProperties = {
   border: `1px solid ${TABLE_BORDER}`,
-  padding: "4px 7px 6px 7px",
+  padding: "2px 7px 9px 7px",
   textAlign: "center",
   verticalAlign: "middle",
   fontWeight: 700,
@@ -980,7 +966,7 @@ const summaryLabelStyle: React.CSSProperties = {
 
 const summaryValueStyle: React.CSSProperties = {
   border: `1px solid ${TABLE_BORDER}`,
-  padding: "4px 8px 6px 7px",
+  padding: "2px 8px 9px 7px",
   textAlign: "right",
   verticalAlign: "middle",
   fontWeight: 700,
@@ -995,7 +981,7 @@ const grandLabelStyle: React.CSSProperties = {
   borderRight: `1px solid ${TABLE_BORDER}`,
   borderTop: "2px solid #000000",
   borderBottom: "2px solid #000000",
-  padding: "6px 7px 8px 7px",
+  padding: "4px 7px 11px 7px",
   textAlign: "center",
   verticalAlign: "middle",
   fontWeight: 700,
@@ -1009,7 +995,7 @@ const grandValueStyle: React.CSSProperties = {
   borderRight: `1px solid ${TABLE_BORDER}`,
   borderTop: "2px solid #000000",
   borderBottom: "2px solid #000000",
-  padding: "6px 8px 8px 7px",
+  padding: "4px 8px 11px 7px",
   textAlign: "right",
   verticalAlign: "middle",
   fontWeight: 700,

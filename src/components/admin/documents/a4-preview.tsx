@@ -5,7 +5,13 @@ import {
   calculateDocumentTotals,
   type CalculationLineInput,
 } from "@/lib/calculations";
-import { buildQrSvgDataUri, buildSlipVerifyUrl } from "@/lib/qr-svg";
+import {
+  buildQrPngDataUri,
+  buildQrSvgDataUri,
+  buildSlipVerifyUrl,
+  getClientSiteOrigin,
+  getServerSiteOrigin,
+} from "@/lib/qr-svg";
 import { formatNumber } from "@/lib/utils";
 import type {
   BusinessSettings,
@@ -54,6 +60,10 @@ export interface A4DocumentPreviewProps {
 const BRAND_BLUE = "#113B8C";
 const BRAND_BLUE_LIGHT = "#1E56B5";
 const TABLE_BORDER = "#cbd5e1";
+
+const noopSubscribe = () => () => {};
+const getIsClient = () => true;
+const getIsServer = () => false;
 
 /**
  * Checks whether the built-in HD vector letterhead should be rendered.
@@ -279,8 +289,17 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
     const blankRowCount = Math.max(0, minRows - items.length);
     const totalColCount = hasLineDiscounts ? 9 : 8;
 
-    const verifyUrl = buildSlipVerifyUrl(documentId, refNumber);
-    const qrDataUri = buildQrSvgDataUri(verifyUrl);
+    const isClient = React.useSyncExternalStore(noopSubscribe, getIsClient, getIsServer);
+    const siteOrigin = React.useSyncExternalStore(
+      noopSubscribe,
+      getClientSiteOrigin,
+      getServerSiteOrigin
+    );
+    const verifyUrl = buildSlipVerifyUrl(siteOrigin, documentId, refNumber);
+    const qrDataUri = isClient
+      ? buildQrPngDataUri(verifyUrl)
+      : buildQrSvgDataUri(verifyUrl);
+    const verifyHost = siteOrigin.replace(/^https?:\/\//i, "");
     const slipLabel =
       documentType === "invoice"
         ? "INVOICE"
@@ -795,18 +814,24 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
               {/* Right: Official Verification QR Code Box */}
               <td
                 style={{
-                  width: "245px",
+                  width: "265px",
                   verticalAlign: "bottom",
                   textAlign: "right",
                 }}
               >
-                <div
+                <a
+                  href={verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Open verification page: ${verifyUrl}`}
                   style={{
                     display: "inline-block",
                     border: `1px solid ${TABLE_BORDER}`,
                     borderRadius: "6px",
-                    backgroundColor: "#f8fafc",
+                    backgroundColor: "#ffffff",
                     padding: "7px 9px",
+                    textDecoration: "none",
+                    color: "inherit",
                   }}
                 >
                   <table style={{ borderCollapse: "collapse" }}>
@@ -816,14 +841,14 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                           style={{
                             verticalAlign: "middle",
                             textAlign: "right",
-                            paddingRight: "9px",
+                            paddingRight: "10px",
                             fontFamily: "Arial, Helvetica, sans-serif",
                             lineHeight: 1.35,
                           }}
                         >
                           <div
                             style={{
-                              fontSize: "9px",
+                              fontSize: "9.5px",
                               fontWeight: 700,
                               color: BRAND_BLUE,
                               letterSpacing: "0.4px",
@@ -839,7 +864,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                               marginTop: "2px",
                             }}
                           >
-                            View official online slip
+                            Official online slip
                           </div>
                           <div
                             style={{
@@ -852,20 +877,31 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                           >
                             {refNumber || "Pending Ref"}
                           </div>
+                          <div
+                            style={{
+                              fontSize: "7.5px",
+                              color: "#64748b",
+                              marginTop: "2px",
+                              maxWidth: "145px",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {verifyHost}
+                          </div>
                         </td>
                         <td style={{ verticalAlign: "middle", padding: 0 }}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={qrDataUri}
                             alt={`QR code to verify ${refNumber || slipLabel}`}
-                            width={72}
-                            height={72}
+                            width={84}
+                            height={84}
                             style={{
-                              width: "72px",
-                              height: "72px",
+                              width: "84px",
+                              height: "84px",
                               display: "block",
-                              border: "1px solid #e2e8f0",
-                              borderRadius: "4px",
                               backgroundColor: "#ffffff",
                             }}
                           />
@@ -873,7 +909,7 @@ export const A4DocumentPreview = React.forwardRef<HTMLDivElement, A4DocumentPrev
                       </tr>
                     </tbody>
                   </table>
-                </div>
+                </a>
               </td>
             </tr>
           </tbody>

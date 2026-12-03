@@ -42,6 +42,41 @@ async function waitForImages(root: HTMLElement): Promise<void> {
 }
 
 /**
+ * Converts any `data:image/svg+xml` <img> elements inside the cloned capture DOM
+ * into crisp high-DPI raster PNG `data:image/png;base64,...` images before html2canvas runs.
+ * This guarantees SVG letterheads and QR codes NEVER render blank in exported PDFs.
+ */
+async function rasterizeSvgDataImages(root: HTMLElement): Promise<void> {
+  const imgs = Array.from(root.querySelectorAll("img"));
+  await Promise.all(
+    imgs.map(async (img) => {
+      const src = img.getAttribute("src") || "";
+      if (!src.startsWith("data:image/svg+xml")) return;
+      try {
+        const w = Math.max(img.naturalWidth || img.width || 300, 1);
+        const h = Math.max(img.naturalHeight || img.height || 300, 1);
+        const scale = w < 400 ? 3 : 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const pngSrc = canvas.toDataURL("image/png");
+        img.src = pngSrc;
+        if (typeof img.decode === "function") {
+          await img.decode().catch(() => {});
+        }
+      } catch {
+        // Keep original src if rasterization fails
+      }
+    })
+  );
+}
+
+/**
  * Renders the A4 preview DOM element into a pixel-faithful PDF Blob using html2pdf.js.
  * Clones into a clean scroll-zeroed offscreen wrapper (`scrollX: 0, scrollY: 0`) so
  * scrolling down the builder page NEVER clips the Header banner at the top of the PDF!
@@ -74,6 +109,7 @@ export async function generateDocumentPdfBlob(
 
   try {
     await waitForImages(clone);
+    await rasterizeSvgDataImages(clone);
     // Allow layout pass after images are confirmed decoded
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
